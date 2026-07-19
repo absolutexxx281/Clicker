@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кликер-игра | Зарабатывай очки!</title>
+    <style>
+        :root {
+            --bg: #0f0f1a;
+            --card: #1a1a2e;
+            --accent: #ff6b6b;
+            --gold: #ffd93d;
+            --text: #ffffff;
+            --sub: #8b8ba7;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            background-image:
+                radial-gradient(ellipse at 50% 0%, rgba(255, 107, 107, 0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 100%, rgba(100, 100, 255, 0.1) 0%, transparent 50%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+        }
+
+        /* ---- САМ САЙТ ---- */
+        .site {
+            width: 100%;
+            max-width: 440px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Шапка сайта */
+        .header {
+            text-align: center;
+            padding: 10px 0;
+        }
+        .header .logo {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, var(--accent), #ffa07a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 4px;
+        }
+        .header .tagline {
+            font-size: 0.85rem;
+            color: var(--sub);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* Карточка с очками */
+        .score-card {
+            background: var(--card);
+            border-radius: 24px;
+            padding: 30px 20px 25px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+        .score-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.02) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .score-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            color: var(--sub);
+            margin-bottom: 8px;
+        }
+        .score-value {
+            font-size: 4.5rem;
+            font-weight: 900;
+            color: var(--text);
+            line-height: 1;
+            transition: transform 0.1s ease;
+            text-shadow: 0 0 40px rgba(255, 107, 107, 0.4);
+            position: relative;
+            z-index: 1;
+        }
+        .score-value.pop {
+            animation: popScore 0.15s ease;
+        }
+        @keyframes popScore {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.12);
+            }
+        }
+        .per-click {
+            font-size: 0.85rem;
+            color: var(--sub);
+            margin-top: 6px;
+            position: relative;
+            z-index: 1;
+        }
+        .per-click span {
+            color: var(--gold);
+            font-weight: 700;
+        }
+
+        /* Кнопка-кликер */
+        .clicker-wrapper {
+            display: flex;
+            justify-content: center;
+            position: relative;
+        }
+        .click-btn {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #ff8a8a, #d63031);
+            border: 4px solid rgba(255, 255, 255, 0.25);
+            box-shadow:
+                0 15px 35px rgba(214, 48, 49, 0.5),
+                0 0 0 12px rgba(214, 48, 49, 0.08),
+                inset 0 -5px 10px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            transition: all 0.07s ease;
+            position: relative;
+            z-index: 2;
+        }
+        .click-btn:active {
+            transform: scale(0.88);
+            box-shadow:
+                0 5px 15px rgba(214, 48, 49, 0.7),
+                0 0 0 6px rgba(214, 48, 49, 0.2);
+        }
+        .click-btn .icon {
+            pointer-events: none;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+        }
+
+        /* Летающие цифры */
+        .floating-plus {
+            position: absolute;
+            font-weight: 900;
+            color: var(--gold);
+            font-size: 1.4rem;
+            pointer-events: none;
+            z-index: 10;
+            animation: floatAway 0.7s ease-out forwards;
+            text-shadow: 0 0 15px rgba(255, 217, 61, 0.8);
+            white-space: nowrap;
+        }
+        @keyframes floatAway {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-90px) scale(1.6);
+            }
+        }
+
+        /* Секция улучшений */
+        .upgrades {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .upgrade-card {
+            background: var(--card);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 18px;
+            padding: 16px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+        .upgrade-card:hover:not(.locked) {
+            background: #222240;
+            border-color: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+        }
+        .upgrade-card.locked {
+            opacity: 0.35;
+            cursor: not-allowed;
+            filter: grayscale(0.4);
+        }
+        .upgrade-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .upgrade-emoji {
+            font-size: 2rem;
+            width: 44px;
+            text-align: center;
+        }
+        .upgrade-info .upgrade-name {
+            font-weight: 700;
+            color: var(--text);
+            font-size: 0.95rem;
+        }
+        .upgrade-info .upgrade-desc {
+            font-size: 0.75rem;
+            color: var(--sub);
+            margin-top: 2px;
+        }
+        .upgrade-cost-badge {
+            background: var(--gold);
+            color: #1a1a2e;
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-weight: 800;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            letter-spacing: 0.5px;
+        }
+
+        /* Футер */
+        .footer {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .footer-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.6);
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+        }
+        .footer-btn:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+        .copyright {
+            width: 100%;
+            text-align: center;
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.25);
+            margin-top: 5px;
+            letter-spacing: 1px;
+        }
+
+        /* Адаптив */
+        @media (max-width: 400px) {
+            .score-value {
+                font-size: 3.5rem;
+            }
+            .click-btn {
+                width: 120px;
+                height: 120px;
+                font-size: 2.5rem;
+            }
+            .upgrade-card {
+                padding: 12px 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ====== САЙТ ====== -->
+    <main class="site">
+
+        <!-- Шапка -->
+        <header class="header">
+            <div class="logo">CLICKER</div>
+            <p class="tagline">Кликай • Улучшай • Побеждай</p>
+        </header>
+
+        <!-- Очки -->
+        <section class="score-card">
+            <div class="score-label">💎 Очки</div>
+            <div class="score-value" id="scoreDisplay">0</div>
+            <div class="per-click">+<span id="clickPowerDisplay">1</span> за клик</div>
+        </section>
+
+        <!-- Кнопка кликера -->
+        <div class="clicker-wrapper" id="clickerArea">
+            <button class="click-btn" id="clickBtn" aria-label="Кликнуть">
+                <span class="icon">🖱️</span>
+            </button>
+        </div>
+
+        <!-- Улучшения -->
+        <section class="upgrades">
+            <div class="upgrade-card" id="upgradeDouble">
+                <div class="upgrade-left">
+                    <span class="upgrade-emoji">🖱️</span>
+                    <div class="upgrade-info">
+                        <div class="upgrade-name">Двойной клик</div>
+                        <div class="upgrade-desc">+2 к силе клика</div>
+                    </div>
+                </div>
+                <span class="upgrade-cost-badge" id="costDouble">50 💎</span>
+            </div>
+
+            <div class="upgrade-card" id="upgradeSuper">
+                <div class="upgrade-left">
+                    <span class="upgrade-emoji">⚡</span>
+                    <div class="upgrade-info">
+                        <div class="upgrade-name">Супер-клик</div>
+                        <div class="upgrade-desc">+5 к силе клика</div>
+                    </div>
+                </div>
+                <span class="upgrade-cost-badge" id="costSuper">200 💎</span>
+            </div>
+
+            <div class="upgrade-card" id="upgradeAuto">
+                <div class="upgrade-left">
+                    <span class="upgrade-emoji">🤖</span>
+                    <div class="upgrade-info">
+                        <div class="upgrade-name">Авто-кликер</div>
+                        <div class="upgrade-desc">+1 очко каждую секунду</div>
+                    </div>
+                </div>
+                <span class="upgrade-cost-badge" id="costAuto">500 💎</span>
+            </div>
+        </section>
+
+        <!-- Футер с кнопками -->
+        <footer class="footer">
+            <button class="footer-btn" id="resetBtn">↺ Сбросить</button>
+            <button class="footer-btn" id="infoBtn">❓ Как играть</button>
+            <span class="copyright">© 2026 Clicker Game</span>
+        </footer>
+
+    </main>
+
+    <!-- ====== СКРИПТ ИГРЫ ====== -->
+    <script>
+        (function() {
+            // --- Состояние ---
+            let score = 0;
+            let clickPower = 1;
+            let autoClicksPerSec = 0;
+
+            // Стоимости улучшений (меняются)
+            let costDouble = 50;
+            let costSuper = 200;
+            let costAuto = 500;
+
+            // --- DOM ---
+            const scoreDisplay = document.getElementById('scoreDisplay');
+            const clickPowerDisplay = document.getElementById('clickPowerDisplay');
+            const clickBtn = document.getElementById('clickBtn');
+            const clickerArea = document.getElementById('clickerArea');
+
+            const upgradeDouble = document.getElementById('upgradeDouble');
+            const upgradeSuper = document.getElementById('upgradeSuper');
+            const upgradeAuto = document.getElementById('upgradeAuto');
+
+            const costDoubleEl = document.getElementById('costDouble');
+            const costSuperEl = document.getElementById('costSuper');
+            const costAutoEl = document.getElementById('costAuto');
+
+            const resetBtn = document.getElementById('resetBtn');
+            const infoBtn = document.getElementById('infoBtn');
+
+            // --- Обновление интерфейса ---
+            function updateUI() {
+                const rounded = Math.floor(score);
+                scoreDisplay.textContent = rounded;
+                clickPowerDisplay.textContent = clickPower;
+
+                // Блокировка улучшений
+                const lockDouble = score < costDouble;
+                const lockSuper = score < costSuper;
+                const lockAuto = score < costAuto;
+
+                upgradeDouble.classList.toggle('locked', lockDouble);
+                upgradeSuper.classList.toggle('locked', lockSuper);
+                upgradeAuto.classList.toggle('locked', lockAuto);
+
+                costDoubleEl.textContent = `${costDouble} 💎`;
+                costSuperEl.textContent = `${costSuper} 💎`;
+                costAutoEl.textContent = `${costAuto} 💎`;
+            }
+
+            // --- Добавление очков ---
+            function addScore(amount, event = null) {
+                score += amount;
+                updateUI();
+
+                // Анимация счета
+                scoreDisplay.classList.remove('pop');
+                void scoreDisplay.offsetWidth;
+                scoreDisplay.classList.add('pop');
+
+                // Летающая цифра
+                if (event && clickerArea) {
+                    spawnFloating(amount, event);
+                }
+            }
+
+            function spawnFloating(amount, event) {
+                const rect = clickerArea.getBoundingClientRect();
+                const x = event.clientX - rect.left;
+                const y = event.clientY - rect.top;
+
+                const el = document.createElement('span');
+                el.className = 'floating-plus';
+                el.textContent = `+${amount}`;
+                el.style.left = x + 'px';
+                el.style.top = y + 'px';
+                clickerArea.appendChild(el);
+
+                el.addEventListener('animationend', () => el.remove());
+            }
+
+            // --- Клик ---
+            function handleClick(e) {
+                addScore(clickPower, e);
+                // Лёгкая вибрация на мобильных (если поддерживается)
+                if (navigator.vibrate) {
+                    navigator.vibrate(10);
+                }
+            }
+
+            clickBtn.addEventListener('click', handleClick);
+            // Клик по всей зоне для удобства
+            clickerArea.addEventListener('click', (e) => {
+                if (e.target === clickBtn || clickBtn.contains(e.target)) return;
+                handleClick(e);
+            });
+
+            // --- Покупка улучшений ---
+            function buyUpgrade(cost, powerGain, type) {
+                if (score < cost) return;
+
+                score -= cost;
+
+                if (type === 'double') {
+                    clickPower += powerGain;
+                    costDouble = Math.floor(costDouble * 1.7);
+                } else if (type === 'super') {
+                    clickPower += powerGain;
+                    costSuper = Math.floor(costSuper * 2.0);
+                } else if (type === 'auto') {
+                    autoClicksPerSec += powerGain;
+                    costAuto = Math.floor(costAuto * 2.3);
+                }
+
+                updateUI();
+            }
+
+            upgradeDouble.addEventListener('click', () => buyUpgrade(costDouble, 2, 'double'));
+            upgradeSuper.addEventListener('click', () => buyUpgrade(costSuper, 5, 'super'));
+            upgradeAuto.addEventListener('click', () => buyUpgrade(costAuto, 1, 'auto'));
+
+            // --- Сброс ---
+            resetBtn.addEventListener('click', () => {
+                if (confirm('Сбросить весь прогресс? Очки и улучшения обнулятся.')) {
+                    score = 0;
+                    clickPower = 1;
+                    autoClicksPerSec = 0;
+                    costDouble = 50;
+                    costSuper = 200;
+                    costAuto = 500;
+                    updateUI();
+                }
+            });
+
+            // --- Инфо ---
+            infoBtn.addEventListener('click', () => {
+                alert(
+                    '🎮 Как играть:\n\n' +
+                    '• Кликай по большой красной кнопке\n' +
+                    '• Покупай улучшения на заработанные очки\n' +
+                    '• Авто-кликер приносит очки каждую секунду\n' +
+                    '• Цена улучшений растёт с каждой покупкой\n\n' +
+                    'Удачи! 🚀'
+                );
+            });
+
+            // --- Авто-кликер ---
+            setInterval(() => {
+                if (autoClicksPerSec > 0) {
+                    addScore(autoClicksPerSec);
+                }
+            }, 1000);
+
+            // --- Старт ---
+            updateUI();
+        })();
+    </script>
+
+</body>
+</html>
